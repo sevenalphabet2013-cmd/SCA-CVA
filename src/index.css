@@ -57,14 +57,6 @@ input[type="range"].roast-slider {
   cursor: pointer;
 }
 
-[dir="rtl"] input[type="range"].sca-slider {
-  background: linear-gradient(to left, #E4E6E8 0%, #808285 52%, #2B2C2E 100%);
-}
-
-[dir="rtl"] input[type="range"].roast-slider {
-  background: linear-gradient(to left, #D7CCC8 0%, #A1887F 25%, #6D4C41 55%, #3E2723 80%, #1B1210 100%);
-}
-
 input[type="range"].sca-slider::-webkit-slider-thumb,
 input[type="range"].roast-slider::-webkit-slider-thumb {
   -webkit-appearance: none;

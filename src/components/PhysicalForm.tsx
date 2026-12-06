@@ -25,7 +25,7 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
   sample,
   onChange,
 }) => {
-  const {t, tr} = useLanguage();
+  const {t, tr, fmtNum} = useLanguage();
   const phys = sample.physical;
   const summary = calculatePhysicalSummary(phys);
 
@@ -102,7 +102,10 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
                 {displayLabel}
               </label>
               <span className="text-[11px] font-medium text-[#808285] tabular-nums">
-                {t.physical.ratioPrefix} {def.ratioLabel}
+                {t.physical.ratioPrefix}{' '}
+                <span dir="ltr" className="inline-block">
+                  {fmtNum(def.ratioLabel)}
+                </span>
               </span>
             </div>
 
@@ -123,7 +126,7 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
                 min={0}
                 max={999}
                 value={count === 0 ? '' : count}
-                placeholder="0"
+                placeholder={fmtNum(0)}
                 onChange={(e) =>
                   onUpdate(
                     def.key,
@@ -149,7 +152,7 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
                   full > 0 ? 'text-[#7A5E00]' : 'text-[#808285]'
                 }`}
               >
-                {full.toFixed(2)}
+                {fmtNum(full.toFixed(2))}
               </span>
             </div>
           </div>
@@ -170,15 +173,15 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
             <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1">
               <div>
                 <span className="text-3xl font-bold tracking-tight text-white tabular-nums">
-                  {summary.totalGreenDefects.toFixed(2)}
+                  {fmtNum(summary.totalGreenDefects.toFixed(2))}
                 </span>
                 <span className="ms-1.5 text-xs font-medium text-[#D1D3D4]">
                   {t.physical.totalFullDefects}
                 </span>
               </div>
               <div className="text-xs font-semibold tabular-nums text-[#FFE26A]">
-                {t.physical.cat1Short}: {summary.totalCat1.toFixed(2)} ·{' '}
-                {t.physical.cat2Short}: {summary.totalCat2.toFixed(2)}
+                {t.physical.cat1Short}: {fmtNum(summary.totalCat1.toFixed(2))} ·{' '}
+                {t.physical.cat2Short}: {fmtNum(summary.totalCat2.toFixed(2))}
               </div>
             </div>
             <p className="mt-1.5 text-xs text-[#D1D3D4]">
@@ -323,7 +326,7 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
               <p className="text-xs text-[#808285]">{t.physical.cat1Sub}</p>
             </div>
             <span className="text-sm font-bold text-[#7A5E00] tabular-nums">
-              {summary.totalCat1.toFixed(2)}
+              {fmtNum(summary.totalCat1.toFixed(2))}
             </span>
           </div>
 
@@ -348,7 +351,7 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
           <div className="mt-3 flex items-center justify-between rounded-xl bg-[#FAFAFB] px-3.5 py-2.5 text-xs font-bold text-[#2B2C2E]">
             <span>{t.physical.totalCat1}</span>
             <span className="text-sm text-[#7A5E00] tabular-nums">
-              {summary.totalCat1.toFixed(2)}
+              {fmtNum(summary.totalCat1.toFixed(2))}
             </span>
           </div>
         </section>
@@ -363,7 +366,7 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
               <p className="text-xs text-[#808285]">{t.physical.cat2Sub}</p>
             </div>
             <span className="text-sm font-bold text-[#7A5E00] tabular-nums">
-              {summary.totalCat2.toFixed(2)}
+              {fmtNum(summary.totalCat2.toFixed(2))}
             </span>
           </div>
 
@@ -388,7 +391,7 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
           <div className="mt-3 flex items-center justify-between rounded-xl bg-[#FAFAFB] px-3.5 py-2.5 text-xs font-bold text-[#2B2C2E]">
             <span>{t.physical.totalCat2}</span>
             <span className="text-sm text-[#7A5E00] tabular-nums">
-              {summary.totalCat2.toFixed(2)}
+              {fmtNum(summary.totalCat2.toFixed(2))}
             </span>
           </div>
         </section>
@@ -406,7 +409,7 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
             </p>
           </div>
           <div className="text-xs font-bold tabular-nums text-[#2B2C2E]">
-            {t.physical.weighedLabel}: {summary.totalWeighedGrams.toFixed(1)}{' '}
+            {t.physical.weighedLabel}: {fmtNum(summary.totalWeighedGrams.toFixed(1))}{' '}
             {t.physical.gramUnit} (
             <span
               className={
@@ -415,7 +418,7 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
                   : 'text-[#7A5E00]'
               }
             >
-              {summary.totalScreenPct.toFixed(1)}%
+              {fmtNum(summary.totalScreenPct.toFixed(1))}%
             </span>
             )
           </div>
@@ -441,14 +444,14 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
                     dir="ltr"
                     className="text-xs font-bold text-[#2B2C2E] tabular-nums"
                   >
-                    {screen}
+                    {fmtNum(screen)}
                   </label>
                   <span
                     className={`text-xs font-bold tabular-nums ${
                       hasVal ? 'text-[#7A5E00]' : 'text-[#808285]'
                     }`}
                   >
-                    {pct.toFixed(1)}%
+                    {fmtNum(pct.toFixed(1))}%
                   </span>
                 </div>
                 <div className="relative">
@@ -459,7 +462,7 @@ export const PhysicalForm: React.FC<PhysicalFormProps> = ({
                     min={0}
                     step="0.1"
                     value={gramsStr}
-                    placeholder="0"
+                    placeholder={fmtNum(0)}
                     onChange={(e) => setScreenGrams(screen, e.target.value)}
                     aria-label={`Screen ${screen}`}
                     className="h-10 w-full rounded-lg border border-[#D5D8DC] bg-white py-1 pe-8 ps-2.5 text-sm font-semibold text-[#2B2C2E] tabular-nums placeholder:text-[#A0A3A7] focus:border-[#3D3E40] focus:outline-none focus:ring-2 focus:ring-[#FFCC00]/50"

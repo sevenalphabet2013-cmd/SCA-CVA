@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import {
   TRANSLATIONS,
+  formatLocalizedNumber,
   translateTerm,
   type Language,
   type Translations,
@@ -21,6 +22,7 @@ interface LanguageContextValue {
   setLang: (lang: Language) => void;
   t: Translations;
   tr: (term: string) => string;
+  fmtNum: (value: string | number) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -65,6 +67,7 @@ export const LanguageProvider: React.FC<{children: React.ReactNode}> = ({
       setLang,
       t: TRANSLATIONS[lang],
       tr: (term: string) => translateTerm(term, lang),
+      fmtNum: (val: string | number) => formatLocalizedNumber(val, lang),
     }),
     [lang, setLang],
   );

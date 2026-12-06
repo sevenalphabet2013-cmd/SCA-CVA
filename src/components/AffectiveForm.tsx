@@ -24,7 +24,7 @@ export const AffectiveForm: React.FC<AffectiveFormProps> = ({
   onChange,
   onNotify,
 }) => {
-  const {lang, t, tr} = useLanguage();
+  const {lang, t, tr, fmtNum} = useLanguage();
   const scoreResult = calculateAffectiveScore(sample.affective);
   const tier = getLocalizedScoreTier(scoreResult.score, lang);
 
@@ -151,8 +151,8 @@ export const AffectiveForm: React.FC<AffectiveFormProps> = ({
                 className="text-4xl font-bold tracking-tight text-[#FFCC00] tabular-nums"
               >
                 {scoreResult.complete && scoreResult.score !== null
-                  ? scoreResult.score.toFixed(2)
-                  : `${scoreResult.ratedCount} / 8`}
+                  ? fmtNum(scoreResult.score.toFixed(2))
+                  : fmtNum(`${scoreResult.ratedCount} / 8`)}
               </span>
               <span className="text-sm font-medium text-[#FFE26A]">{tier}</span>
             </div>
@@ -171,11 +171,14 @@ export const AffectiveForm: React.FC<AffectiveFormProps> = ({
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/15 pt-3 text-xs text-[#D1D3D4] tabular-nums">
           <span>
-            {t.affective.hedonicSum}: {scoreResult.rawSum}
+            {t.affective.hedonicSum}: {fmtNum(scoreResult.rawSum)}
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            {t.affective.cupDeductions}: -{scoreResult.deductions}
+            {t.affective.cupDeductions}:{' '}
+            <span dir="ltr" className="inline-block">
+              -{fmtNum(scoreResult.deductions)}
+            </span>
           </span>
           <span aria-hidden="true">·</span>
           <span>{t.affective.formula}</span>
@@ -204,7 +207,8 @@ export const AffectiveForm: React.FC<AffectiveFormProps> = ({
                   {descIntensity !== null && descIntensity > 0 && (
                     <>
                       <span className="text-[#808285]">
-                        {t.affective.descriptiveRef}: {descIntensity.toFixed(1)}
+                        {t.affective.descriptiveRef}:{' '}
+                        {fmtNum(descIntensity.toFixed(1))}
                       </span>
                       <span aria-hidden="true" className="text-[#D1D3D4]">
                         ·
@@ -217,43 +221,45 @@ export const AffectiveForm: React.FC<AffectiveFormProps> = ({
                     }`}
                   >
                     {val
-                      ? `${val} · ${t.affective.hedonicLabels[val]}`
+                      ? `${fmtNum(val)} · ${t.affective.hedonicLabels[val]}`
                       : t.affective.notRated}
                   </span>
                 </div>
               </div>
 
-              {/* 1-9 Tactile Hedonic Scale */}
-              <div
-                className="grid grid-cols-9 gap-1 sm:gap-1.5"
-                role="group"
-                aria-label={`${attrLabel} 1 to 9`}
-              >
-                {HEDONIC_NUMBERS.map((n) => {
-                  const selected = val === n;
-                  return (
-                    <button
-                      key={n}
-                      type="button"
-                      aria-pressed={selected}
-                      aria-label={`${attrLabel} ${n}, ${t.affective.hedonicLabels[n]}`}
-                      onClick={() => setAttributeScore(attr.key, n)}
-                      className={`min-h-[44px] rounded-lg border text-sm font-bold tabular-nums transition-all ${
-                        selected
-                          ? 'border-[#3D3E40] bg-[#FFCC00] text-[#2B2C2E] shadow-xs'
-                          : 'border-[#D5D8DC] bg-[#F8F9FA] text-[#3D3E40] hover:border-[#808285] hover:bg-white'
-                      }`}
-                    >
-                      {n}
-                    </button>
-                  );
-                })}
-              </div>
+              {/* 1-9 Tactile Hedonic Scale (Always Left-to-Right) */}
+              <div dir="ltr">
+                <div
+                  className="grid grid-cols-9 gap-1 sm:gap-1.5"
+                  role="group"
+                  aria-label={`${attrLabel} 1 to 9`}
+                >
+                  {HEDONIC_NUMBERS.map((n) => {
+                    const selected = val === n;
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-pressed={selected}
+                        aria-label={`${attrLabel} ${fmtNum(n)}, ${t.affective.hedonicLabels[n]}`}
+                        onClick={() => setAttributeScore(attr.key, n)}
+                        className={`min-h-[44px] rounded-lg border text-sm font-bold tabular-nums transition-all ${
+                          selected
+                            ? 'border-[#3D3E40] bg-[#FFCC00] text-[#2B2C2E] shadow-xs'
+                            : 'border-[#D5D8DC] bg-[#F8F9FA] text-[#3D3E40] hover:border-[#808285] hover:bg-white'
+                        }`}
+                      >
+                        {fmtNum(n)}
+                      </button>
+                    );
+                  })}
+                </div>
 
-              <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#808285]">
-                <span>{t.affective.scaleMin}</span>
-                <span>{t.affective.scaleMid}</span>
-                <span>{t.affective.scaleMax}</span>
+                <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#808285]">
+                  <span>{t.affective.scaleMin}</span>
+                  <span>{t.affective.scaleMid}</span>
+                  <span>{t.affective.scaleMax}</span>
+                </div>
               </div>
 
               <div className="mt-3.5">
@@ -315,6 +321,7 @@ export const AffectiveForm: React.FC<AffectiveFormProps> = ({
               </p>
             </div>
             <div
+              dir="ltr"
               className="flex gap-1.5"
               role="group"
               aria-label={t.affective.nonUniformTitle}
@@ -326,7 +333,7 @@ export const AffectiveForm: React.FC<AffectiveFormProps> = ({
                     key={n}
                     type="button"
                     aria-pressed={active}
-                    aria-label={`${t.affective.nonUniformTitle} ${n}`}
+                    aria-label={`${t.affective.nonUniformTitle} ${fmtNum(n)}`}
                     onClick={() => toggleCupCount('nonUniformCups', n)}
                     className={`min-h-[42px] min-w-[42px] rounded-lg border text-sm font-bold tabular-nums transition-colors ${
                       active
@@ -334,7 +341,7 @@ export const AffectiveForm: React.FC<AffectiveFormProps> = ({
                         : 'border-[#D5D8DC] bg-white text-[#3D3E40] hover:border-[#808285]'
                     }`}
                   >
-                    {n}
+                    {fmtNum(n)}
                   </button>
                 );
               })}
@@ -352,6 +359,7 @@ export const AffectiveForm: React.FC<AffectiveFormProps> = ({
               </p>
             </div>
             <div
+              dir="ltr"
               className="flex gap-1.5"
               role="group"
               aria-label={t.affective.defectiveTitle}
@@ -363,7 +371,7 @@ export const AffectiveForm: React.FC<AffectiveFormProps> = ({
                     key={n}
                     type="button"
                     aria-pressed={active}
-                    aria-label={`${t.affective.defectiveTitle} ${n}`}
+                    aria-label={`${t.affective.defectiveTitle} ${fmtNum(n)}`}
                     onClick={() => toggleCupCount('defectiveCups', n)}
                     className={`min-h-[42px] min-w-[42px] rounded-lg border text-sm font-bold tabular-nums transition-colors ${
                       active
@@ -371,7 +379,7 @@ export const AffectiveForm: React.FC<AffectiveFormProps> = ({
                         : 'border-[#D5D8DC] bg-white text-[#3D3E40] hover:border-[#808285]'
                     }`}
                   >
-                    {n}
+                    {fmtNum(n)}
                   </button>
                 );
               })}

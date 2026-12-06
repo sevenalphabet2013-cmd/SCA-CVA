@@ -21,7 +21,7 @@ export const SampleHeaderCard: React.FC<SampleHeaderCardProps> = ({
   onDuplicate,
   onRequestDelete,
 }) => {
-  const {lang, t} = useLanguage();
+  const {lang, t, fmtNum} = useLanguage();
   const roastText = getLocalizedRoastLabel(sample.roastLevel, lang);
 
   return (
@@ -32,7 +32,7 @@ export const SampleHeaderCard: React.FC<SampleHeaderCardProps> = ({
             {t.samples.activeSample}
           </h2>
           <span className="text-xs font-medium text-[#808285] tabular-nums">
-            {sampleIndex + 1} {t.samples.of} {totalSamples}
+            {fmtNum(sampleIndex + 1)} {t.samples.of} {fmtNum(totalSamples)}
           </span>
         </div>
 
@@ -88,29 +88,31 @@ export const SampleHeaderCard: React.FC<SampleHeaderCardProps> = ({
               {t.samples.roastLevel}
             </label>
             <span className="text-xs font-bold text-[#7A5E00] tabular-nums">
-              {roastText} · {sample.roastLevel}%
+              {roastText} · {fmtNum(sample.roastLevel)}%
             </span>
           </div>
-          <input
-            id="roast-level-slider"
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={sample.roastLevel}
-            onChange={(e) =>
-              onChange((prev) => ({
-                ...prev,
-                roastLevel: parseInt(e.target.value, 10),
-              }))
-            }
-            className="roast-slider"
-            aria-valuetext={`${roastText}, ${sample.roastLevel}%`}
-          />
-          <div className="mt-1 flex justify-between text-[11px] font-medium text-[#808285]">
-            <span>{t.samples.roastLight}</span>
-            <span>{t.samples.roastMedium}</span>
-            <span>{t.samples.roastDark}</span>
+          <div dir="ltr">
+            <input
+              id="roast-level-slider"
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={sample.roastLevel}
+              onChange={(e) =>
+                onChange((prev) => ({
+                  ...prev,
+                  roastLevel: parseInt(e.target.value, 10),
+                }))
+              }
+              className="roast-slider"
+              aria-valuetext={`${roastText}, ${fmtNum(sample.roastLevel)}%`}
+            />
+            <div className="mt-1 flex justify-between text-[11px] font-medium text-[#808285]">
+              <span>{t.samples.roastLight}</span>
+              <span>{t.samples.roastMedium}</span>
+              <span>{t.samples.roastDark}</span>
+            </div>
           </div>
         </div>
       </div>

@@ -2,14 +2,12 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardList,
-  Download,
   FileText,
   Globe,
   Plus,
   RotateCcw,
   Scale,
   Star,
-  Upload,
   type LucideIcon,
 } from 'lucide-react';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
@@ -52,7 +50,7 @@ function loadSavedSession(): SessionState {
 }
 
 export default function App() {
-  const {lang, setLang, t} = useLanguage();
+  const {lang, setLang, t, fmtNum} = useLanguage();
   const [session, setSession] = useState<SessionState>(loadSavedSession);
   const [metaExpanded, setMetaExpanded] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
@@ -64,7 +62,6 @@ export default function App() {
   );
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
-  const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const notify = useCallback((message: string) => {
     setToastMsg(message);
@@ -190,38 +187,6 @@ export default function App() {
     notify(t.toasts.sessionReset);
   };
 
-  const handleExportJSON = () => {
-    const blob = new Blob([JSON.stringify(session, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `KIA-Academy-SCA-CVA-${session.date || 'session'}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    notify(t.toasts.backupDownloaded);
-  };
-
-  const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const content =
-        typeof ev.target?.result === 'string' ? ev.target.result : '';
-      const restored = parseAndValidateSession(content);
-      if (restored) {
-        setSession(restored);
-        notify(t.toasts.backupRestored(restored.samples.length));
-      } else {
-        notify(t.toasts.backupInvalid);
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  };
-
   const handlePrintPDF = (mode: ExportMode) => {
     setExportMode(mode);
     setExportOpen(false);
@@ -239,13 +204,13 @@ export default function App() {
     {
       key: 'physical',
       label: t.tabs.physical,
-      meta: `${activePhysSummary.totalGreenDefects.toFixed(1)} ${t.tabsShortMeta.def}`,
+      meta: `${fmtNum(activePhysSummary.totalGreenDefects.toFixed(1))} ${t.tabsShortMeta.def}`,
       icon: Scale,
     },
     {
       key: 'descriptive',
       label: t.tabs.descriptive,
-      meta: `${activeDescProgress}/7`,
+      meta: fmtNum(`${activeDescProgress}/7`),
       icon: ClipboardList,
     },
     {
@@ -253,20 +218,21 @@ export default function App() {
       label: t.tabs.affective,
       meta:
         activeAffScore.complete && activeAffScore.score !== null
-          ? activeAffScore.score.toFixed(2)
-          : `${activeAffScore.ratedCount}/8`,
+          ? fmtNum(activeAffScore.score.toFixed(2))
+          : fmtNum(`${activeAffScore.ratedCount}/8`),
       icon: Star,
     },
     {
       key: 'extrinsic',
       label: t.tabs.extrinsic,
-      meta: `${activeExtProgress}/5`,
+      meta: fmtNum(`${activeExtProgress}/5`),
       icon: Globe,
     },
   ];
 
   const activeSampleLabel =
-    activeSample.sampleNo || `${t.samples.samplePrefix} ${activeSampleIndex + 1}`;
+    activeSample.sampleNo ||
+    `${t.samples.samplePrefix} ${fmtNum(activeSampleIndex + 1)}`;
 
   return (
     <>
@@ -377,7 +343,7 @@ export default function App() {
                     </h1>
                     <p className="text-xs text-[#808285] tabular-nums">
                       {session.assessorName.trim()
-                        ? `${session.assessorName.trim()} · ${session.date || 'SCA CVA'}`
+                        ? `${session.assessorName.trim()} · ${session.date ? fmtNum(session.date) : 'SCA CVA'}`
                         : t.session.defaultSubtitle}
                     </p>
                   </div>
@@ -458,7 +424,7 @@ export default function App() {
               <section className="rounded-2xl border border-[#E0E2E4] bg-white p-4 sm:p-5">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-sm font-bold text-[#2B2C2E]">
-                    {t.samples.title} ({session.samples.length})
+                    {t.samples.title} ({fmtNum(session.samples.length)})
                   </h2>
                   <button
                     type="button"
@@ -480,7 +446,8 @@ export default function App() {
                     const affRes = calculateAffectiveScore(s.affective);
                     const descCount = countSampleDescriptiveProgress(s);
                     const label =
-                      s.sampleNo.trim() || `${t.samples.samplePrefix} ${idx + 1}`;
+                      s.sampleNo.trim() ||
+                      `${t.samples.samplePrefix} ${fmtNum(idx + 1)}`;
 
                     return (
                       <button
@@ -504,8 +471,8 @@ export default function App() {
                           }`}
                         >
                           {affRes.complete && affRes.score !== null
-                            ? affRes.score.toFixed(2)
-                            : `${descCount}/7 ${t.tabsShortMeta.desc}`}
+                            ? fmtNum(affRes.score.toFixed(2))
+                            : `${fmtNum(`${descCount}/7`)} ${t.tabsShortMeta.desc}`}
                         </span>
                       </button>
                     );
@@ -516,24 +483,6 @@ export default function App() {
               {/* Session Tools (Desktop Sidebar) */}
               <section className="hidden rounded-2xl border border-[#E0E2E4] bg-white p-4 lg:block">
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleExportJSON}
-                    className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D5D8DC] bg-white px-3 py-2 text-xs font-semibold text-[#3D3E40] transition-colors hover:bg-[#F4F5F6]"
-                  >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.tools.backupJson}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => importInputRef.current?.click()}
-                    className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D5D8DC] bg-white px-3 py-2 text-xs font-semibold text-[#3D3E40] transition-colors hover:bg-[#F4F5F6]"
-                  >
-                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.tools.restoreJson}
-                  </button>
-
                   <button
                     type="button"
                     onClick={() => setConfirmAction('reset')}
@@ -625,24 +574,6 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={handleExportJSON}
-                    className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D5D8DC] bg-white px-3 py-2 text-xs font-semibold text-[#3D3E40] transition-colors hover:bg-[#F4F5F6]"
-                  >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.tools.backupJson}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => importInputRef.current?.click()}
-                    className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D5D8DC] bg-white px-3 py-2 text-xs font-semibold text-[#3D3E40] transition-colors hover:bg-[#F4F5F6]"
-                  >
-                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.tools.restoreJson}
-                  </button>
-
-                  <button
-                    type="button"
                     onClick={() => setConfirmAction('reset')}
                     className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#FFCDD2] bg-[#FFF5F5] px-3 py-2 text-xs font-semibold text-[#C62828] transition-colors hover:bg-[#FFEBEE]"
                   >
@@ -655,15 +586,6 @@ export default function App() {
                   </div>
                 </div>
               </section>
-
-              <input
-                ref={importInputRef}
-                type="file"
-                accept=".json,application/json"
-                onChange={handleImportJSON}
-                aria-label={t.tools.restoreAria}
-                className="hidden"
-              />
             </div>
           </div>
         </main>

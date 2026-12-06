@@ -55,14 +55,9 @@ const PdfIntensityRow: React.FC<{
   value: number;
   compact?: boolean;
 }> = ({title, value, compact}) => {
-  const {isRtl, t} = useLanguage();
+  const {t, fmtNum} = useLanguage();
   const pct = Math.max(0, Math.min(100, (value / 15) * 100));
-  const markerStyle = isRtl
-    ? {right: `${pct}%`, transform: 'translateX(50%)'}
-    : {left: `${pct}%`, transform: 'translateX(-50%)'};
-  const barGradient = isRtl
-    ? 'bg-gradient-to-l from-[#E6E7E8] via-[#808285] to-[#2B2C2E]'
-    : 'bg-gradient-to-r from-[#E6E7E8] via-[#808285] to-[#2B2C2E]';
+  const markerStyle = {left: `${pct}%`, transform: 'translateX(-50%)'};
 
   return (
     <div
@@ -83,28 +78,26 @@ const PdfIntensityRow: React.FC<{
           {title}
         </div>
         <div className="text-[7px] text-[#6E7073] tabular-nums">
-          {t.printSheet.intensity} ({value.toFixed(1)})
+          {t.printSheet.intensity} ({fmtNum(value.toFixed(1))})
         </div>
       </div>
-      <div className={compact ? 'w-[72%]' : 'w-[76%]'}>
+      <div dir="ltr" className={compact ? 'w-[72%]' : 'w-[76%]'}>
         <div className="mb-0.5 flex justify-around text-[6px] font-bold tracking-wide text-[#808285]">
           <span>{t.printSheet.low}</span>
           <span>{t.printSheet.medium}</span>
           <span>{t.printSheet.high}</span>
         </div>
-        <div
-          className={`relative h-[6px] w-full border border-[#808285] ${barGradient}`}
-        >
+        <div className="relative h-[6px] w-full border border-[#808285] bg-gradient-to-r from-[#E6E7E8] via-[#808285] to-[#2B2C2E]">
           <div
             className="absolute -top-[3px] h-[12px] w-[4px] border border-[#2B2C2E] bg-[#FFCC00]"
             style={markerStyle}
           />
         </div>
         <div className="mt-0.5 flex justify-between text-[6px] text-[#555] tabular-nums">
-          <span>0</span>
-          <span>5</span>
-          <span>10</span>
-          <span>15</span>
+          <span>{fmtNum(0)}</span>
+          <span>{fmtNum(5)}</span>
+          <span>{fmtNum(10)}</span>
+          <span>{fmtNum(15)}</span>
         </div>
       </div>
     </div>
@@ -112,16 +105,13 @@ const PdfIntensityRow: React.FC<{
 };
 
 const PdfRoastBar: React.FC<{roastLevel: number}> = ({roastLevel}) => {
-  const {isRtl} = useLanguage();
-  const markerStyle = isRtl
-    ? {right: `${roastLevel}%`, transform: 'translateX(50%)'}
-    : {left: `${roastLevel}%`, transform: 'translateX(-50%)'};
-  const gradient = isRtl
-    ? 'bg-gradient-to-l from-[#D7CCC8] via-[#6D4C41] to-[#1B1210]'
-    : 'bg-gradient-to-r from-[#D7CCC8] via-[#6D4C41] to-[#1B1210]';
+  const markerStyle = {left: `${roastLevel}%`, transform: 'translateX(-50%)'};
 
   return (
-    <div className={`relative h-[8px] w-full border border-[#808285] ${gradient}`}>
+    <div
+      dir="ltr"
+      className="relative h-[8px] w-full border border-[#808285] bg-gradient-to-r from-[#D7CCC8] via-[#6D4C41] to-[#1B1210]"
+    >
       <div
         className="absolute -top-[3px] h-[14px] w-[5px] border border-[#2B2C2E] bg-[#FFCC00]"
         style={markerStyle}
@@ -203,7 +193,7 @@ const PdfFlavorCata: React.FC<{
    FORM 1: PHYSICAL FORM (2 Samples / A4)
    ============================================================ */
 const PdfPhysicalSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
-  const {t, tr} = useLanguage();
+  const {t, tr, fmtNum} = useLanguage();
   const phys = sample.physical;
   const summary = calculatePhysicalSummary(phys);
 
@@ -221,13 +211,13 @@ const PdfPhysicalSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
           {t.printSheet.sampleWeight}
         </div>
         <div className="w-[14%] border-e border-[#808285] px-2 py-1 text-center tabular-nums text-[#111]">
-          {phys.sampleWeightGrams} {t.physical.gramUnit}
+          {fmtNum(phys.sampleWeightGrams)} {t.physical.gramUnit}
         </div>
         <div className="w-[14%] bg-[#808285] px-2 py-1 text-center text-white">
           {t.printSheet.moisture}
         </div>
         <div className="w-[14%] px-2 py-1 text-center tabular-nums text-[#111]">
-          {phys.moisture ? `${phys.moisture}%` : '—'}
+          {phys.moisture ? `${fmtNum(phys.moisture)}%` : '—'}
         </div>
       </div>
 
@@ -263,18 +253,20 @@ const PdfPhysicalSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
                 >
                   <span>
                     {tr(def.label)}{' '}
-                    <span className="text-[#808285]">({def.ratioLabel})</span>
+                    <span dir="ltr" className="inline-block text-[#808285]">
+                      ({fmtNum(def.ratioLabel)})
+                    </span>
                   </span>
                   <span className="font-semibold tabular-nums">
-                    {phys.cat1Counts[def.key] || 0} /{' '}
-                    {(summary.cat1FullDefects[def.key] || 0).toFixed(2)}
+                    {fmtNum(phys.cat1Counts[def.key] || 0)} /{' '}
+                    {fmtNum((summary.cat1FullDefects[def.key] || 0).toFixed(2))}
                   </span>
                 </div>
               ))}
               <div className="mt-1 flex justify-between bg-[#F4F5F6] px-1 py-0.5 font-bold">
                 <span>{t.printSheet.totalCat1}</span>
                 <span className="tabular-nums">
-                  {summary.totalCat1.toFixed(2)}
+                  {fmtNum(summary.totalCat1.toFixed(2))}
                 </span>
               </div>
             </div>
@@ -292,18 +284,20 @@ const PdfPhysicalSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
                 >
                   <span>
                     {tr(def.label)}{' '}
-                    <span className="text-[#808285]">({def.ratioLabel})</span>
+                    <span dir="ltr" className="inline-block text-[#808285]">
+                      ({fmtNum(def.ratioLabel)})
+                    </span>
                   </span>
                   <span className="font-semibold tabular-nums">
-                    {phys.cat2Counts[def.key] || 0} /{' '}
-                    {(summary.cat2FullDefects[def.key] || 0).toFixed(2)}
+                    {fmtNum(phys.cat2Counts[def.key] || 0)} /{' '}
+                    {fmtNum((summary.cat2FullDefects[def.key] || 0).toFixed(2))}
                   </span>
                 </div>
               ))}
               <div className="mt-1 flex justify-between bg-[#F4F5F6] px-1 py-0.5 font-bold">
                 <span>{t.printSheet.totalCat2}</span>
                 <span className="tabular-nums">
-                  {summary.totalCat2.toFixed(2)}
+                  {fmtNum(summary.totalCat2.toFixed(2))}
                 </span>
               </div>
             </div>
@@ -314,7 +308,7 @@ const PdfPhysicalSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
             <span className="font-bold">
               {t.printSheet.totalGreenDefects}{' '}
               <span className="text-[#FFCC00] tabular-nums">
-                {summary.totalGreenDefects.toFixed(2)}
+                {fmtNum(summary.totalGreenDefects.toFixed(2))}
               </span>
             </span>
             <span className="font-semibold text-[#FFE26A]">
@@ -341,10 +335,10 @@ const PdfPhysicalSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
                   className="flex justify-between border-b border-dotted border-[#E0E2E4] py-[1px] tabular-nums"
                 >
                   <strong dir="ltr" className="text-[#2B2C2E]">
-                    {scr}
+                    {fmtNum(scr)}
                   </strong>
                   <span>
-                    {gStr ? `${gStr}` : '—'} / {pct.toFixed(1)}%
+                    {gStr ? fmtNum(gStr) : '—'} / {fmtNum(pct.toFixed(1))}%
                   </span>
                 </div>
               );
@@ -353,8 +347,8 @@ const PdfPhysicalSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
           <div className="mt-1 flex justify-between bg-[#F4F5F6] px-1 py-0.5 font-bold tabular-nums">
             <span>{t.printSheet.total}</span>
             <span>
-              {summary.totalWeighedGrams.toFixed(1)} {t.physical.gramUnit} (
-              {summary.totalScreenPct.toFixed(1)}%)
+              {fmtNum(summary.totalWeighedGrams.toFixed(1))} {t.physical.gramUnit}{' '}
+              ({fmtNum(summary.totalScreenPct.toFixed(1))}%)
             </span>
           </div>
           {phys.notes.trim() && (
@@ -475,7 +469,7 @@ const PdfDescriptiveSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
    FORM 3: AFFECTIVE FORM (2 Samples / A4)
    ============================================================ */
 const PdfAffectiveSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
-  const {lang, t, tr} = useLanguage();
+  const {lang, t, tr, fmtNum} = useLanguage();
   const scoreRes = calculateAffectiveScore(sample.affective);
   const tier = getLocalizedScoreTier(scoreRes.score, lang);
 
@@ -491,7 +485,10 @@ const PdfAffectiveSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
         <div className="w-[20%] bg-[#808285] px-2 py-1 text-center text-white">
           {t.printSheet.impressionOfQuality}
         </div>
-        <div className="flex w-[40%] justify-between bg-white px-2 py-1 text-[7.5px] font-medium text-[#6E7073]">
+        <div
+          dir="ltr"
+          className="flex w-[40%] justify-between bg-white px-2 py-1 text-[7.5px] font-medium text-[#6E7073]"
+        >
           <span>{t.printSheet.scaleMin}</span>
           <span>{t.printSheet.scaleMid}</span>
           <span>{t.printSheet.scaleMax}</span>
@@ -510,7 +507,7 @@ const PdfAffectiveSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
             <div className="w-[22%] font-bold text-[#2B2C2E]">
               {t.affective.attributes[attr.key]}
             </div>
-            <div className="flex w-[43%] items-center gap-1">
+            <div dir="ltr" className="flex w-[43%] items-center gap-1">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
                 <span
                   key={n}
@@ -520,7 +517,7 @@ const PdfAffectiveSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
                       : 'border-[#808285] bg-white text-[#6E7073]'
                   }`}
                 >
-                  {n}
+                  {fmtNum(n)}
                 </span>
               ))}
             </div>
@@ -544,41 +541,45 @@ const PdfAffectiveSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
               <strong className="text-[#2B2C2E]">
                 {t.printSheet.nonUniform}
               </strong>
-              {[1, 2, 3, 4, 5].map((n) => {
-                const active = n <= sample.affective.nonUniformCups;
-                return (
-                  <span
-                    key={n}
-                    className={`inline-flex h-[13px] w-[13px] items-center justify-center border text-[7.5px] font-bold ${
-                      active
-                        ? 'border-[#2B2C2E] bg-[#FFCC00] text-[#111]'
-                        : 'border-[#808285] bg-white text-transparent'
-                    }`}
-                  >
-                    ✓
-                  </span>
-                );
-              })}
+              <span dir="ltr" className="inline-flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((n) => {
+                  const active = n <= sample.affective.nonUniformCups;
+                  return (
+                    <span
+                      key={n}
+                      className={`inline-flex h-[13px] w-[13px] items-center justify-center border text-[7.5px] font-bold ${
+                        active
+                          ? 'border-[#2B2C2E] bg-[#FFCC00] text-[#111]'
+                          : 'border-[#808285] bg-white text-transparent'
+                      }`}
+                    >
+                      ✓
+                    </span>
+                  );
+                })}
+              </span>
             </div>
             <div className="flex items-center gap-1">
               <strong className="text-[#2B2C2E]">
                 {t.printSheet.defective}
               </strong>
-              {[1, 2, 3, 4, 5].map((n) => {
-                const active = n <= sample.affective.defectiveCups;
-                return (
-                  <span
-                    key={n}
-                    className={`inline-flex h-[13px] w-[13px] items-center justify-center border text-[7.5px] font-bold ${
-                      active
-                        ? 'border-[#8E0000] bg-[#C62828] text-white'
-                        : 'border-[#808285] bg-white text-transparent'
-                    }`}
-                  >
-                    ×
-                  </span>
-                );
-              })}
+              <span dir="ltr" className="inline-flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((n) => {
+                  const active = n <= sample.affective.defectiveCups;
+                  return (
+                    <span
+                      key={n}
+                      className={`inline-flex h-[13px] w-[13px] items-center justify-center border text-[7.5px] font-bold ${
+                        active
+                          ? 'border-[#8E0000] bg-[#C62828] text-white'
+                          : 'border-[#808285] bg-white text-transparent'
+                      }`}
+                    >
+                      ×
+                    </span>
+                  );
+                })}
+              </span>
             </div>
           </div>
 
@@ -611,7 +612,7 @@ const PdfAffectiveSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
           </span>
           <strong className="text-[20px] font-bold leading-tight text-[#FFCC00] tabular-nums">
             {scoreRes.complete && scoreRes.score !== null
-              ? scoreRes.score.toFixed(2)
+              ? fmtNum(scoreRes.score.toFixed(2))
               : '—'}
           </strong>
           <span className="text-[7px] text-[#FFE26A]">
@@ -755,7 +756,7 @@ const PdfExtrinsicSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
    COMBINED FORM (Part 1 Descriptive + Part 2 Affective Side-by-Side)
    ============================================================ */
 const PdfCombinedSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
-  const {lang, t, tr} = useLanguage();
+  const {lang, t, tr, fmtNum} = useLanguage();
   const scoreRes = calculateAffectiveScore(sample.affective);
   const tier = getLocalizedScoreTier(scoreRes.score, lang);
 
@@ -924,7 +925,7 @@ const PdfCombinedSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
                       <strong className="text-[#2B2C2E]">
                         {t.affective.attributes[attr.key]}
                       </strong>
-                      <div className="flex shrink-0 gap-0.5">
+                      <div dir="ltr" className="flex shrink-0 gap-0.5">
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
                           <span
                             key={n}
@@ -934,7 +935,7 @@ const PdfCombinedSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
                                 : 'border-[#808285] bg-white text-[#6E7073]'
                             }`}
                           >
-                            {n}
+                            {fmtNum(n)}
                           </span>
                         ))}
                       </div>
@@ -952,11 +953,11 @@ const PdfCombinedSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
             <div className="mb-1 flex justify-between">
               <span>
                 <strong>{t.printSheet.nonUniform}</strong>{' '}
-                {sample.affective.nonUniformCups}/5
+                {fmtNum(`${sample.affective.nonUniformCups}/5`)}
               </span>
               <span>
                 <strong>{t.printSheet.defective}</strong>{' '}
-                {sample.affective.defectiveCups}/5
+                {fmtNum(`${sample.affective.defectiveCups}/5`)}
               </span>
             </div>
             <div className="mb-2">
@@ -987,7 +988,7 @@ const PdfCombinedSample: React.FC<{sample: CoffeeSample}> = ({sample}) => {
               </div>
               <strong className="text-[18px] font-bold text-[#FFCC00] tabular-nums">
                 {scoreRes.complete && scoreRes.score !== null
-                  ? scoreRes.score.toFixed(2)
+                  ? fmtNum(scoreRes.score.toFixed(2))
                   : '—'}
               </strong>
             </div>
@@ -1010,7 +1011,7 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
   mode,
   preview = false,
 }) => {
-  const {isRtl, t} = useLanguage();
+  const {isRtl, t, fmtNum} = useLanguage();
   const pages: PrintPage[] = [];
 
   const pushChunked = (
@@ -1080,7 +1081,9 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
                 <strong className="w-14 text-[#3D3E40]">
                   {t.printSheet.date}
                 </strong>
-                <span className="tabular-nums">{session.date || '—'}</span>
+                <span className="tabular-nums">
+                  {session.date ? fmtNum(session.date) : '—'}
+                </span>
               </div>
               <div className="flex border-b border-dotted border-[#808285] pb-0.5">
                 <strong className="w-14 text-[#3D3E40]">

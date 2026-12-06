@@ -15,7 +15,7 @@ export const IntensitySlider: React.FC<IntensitySliderProps> = ({
   value,
   onChange,
 }) => {
-  const {lang, t} = useLanguage();
+  const {lang, t, fmtNum} = useLanguage();
   const zoneKey = getIntensityZone(value);
   const zoneLabel = t.intensity.zones[zoneKey];
   const fullLabel =
@@ -33,32 +33,34 @@ export const IntensitySlider: React.FC<IntensitySliderProps> = ({
             ·
           </span>
           <span className="text-base font-bold text-[#2B2C2E]">
-            {value.toFixed(1)}
+            {fmtNum(value.toFixed(1))}
           </span>
-          <span className="text-[#808285]">/ 15</span>
+          <span className="text-[#808285]">/ {fmtNum(15)}</span>
         </div>
       </div>
 
-      <input
-        id={id}
-        type="range"
-        min={0}
-        max={15}
-        step={0.5}
-        value={value}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="sca-slider my-1.5"
-        aria-valuetext={`${value.toFixed(1)} / 15, ${zoneLabel}`}
-      />
+      <div dir="ltr">
+        <input
+          id={id}
+          type="range"
+          min={0}
+          max={15}
+          step={0.5}
+          value={value}
+          onChange={(e) => onChange(parseFloat(e.target.value))}
+          className="sca-slider my-1.5"
+          aria-valuetext={`${fmtNum(value.toFixed(1))} / ${fmtNum(15)}, ${zoneLabel}`}
+        />
 
-      <div className="mt-1 flex items-center justify-between text-[11px] font-medium text-[#808285] tabular-nums">
-        <span>0</span>
-        <span>{t.intensity.low}</span>
-        <span>5</span>
-        <span>{t.intensity.medium}</span>
-        <span>10</span>
-        <span>{t.intensity.high}</span>
-        <span>15</span>
+        <div className="mt-1 flex items-center justify-between text-[11px] font-medium text-[#808285] tabular-nums">
+          <span>{fmtNum(0)}</span>
+          <span>{t.intensity.low}</span>
+          <span>{fmtNum(5)}</span>
+          <span>{t.intensity.medium}</span>
+          <span>{fmtNum(10)}</span>
+          <span>{t.intensity.high}</span>
+          <span>{fmtNum(15)}</span>
+        </div>
       </div>
     </div>
   );

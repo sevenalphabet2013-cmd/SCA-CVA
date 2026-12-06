@@ -45,19 +45,13 @@ export interface Translations {
     };
   };
   tools: {
-    backupJson: string;
-    restoreJson: string;
     newSession: string;
-    restoreAria: string;
   };
   toasts: {
     sampleAdded: string;
     sampleDuplicated: string;
     sampleDeleted: string;
     sessionReset: string;
-    backupDownloaded: string;
-    backupRestored: (count: number) => string;
-    backupInvalid: string;
     alreadySelected: (term: string) => string;
     maxMainTastes: (max: number) => string;
     recommendedCata: (max: number) => string;
@@ -294,6 +288,19 @@ export interface Translations {
   };
 }
 
+export const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'] as const;
+
+export function toPersianDigits(value: string | number): string {
+  return String(value).replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
+}
+
+export function formatLocalizedNumber(
+  value: string | number,
+  lang: Language,
+): string {
+  return lang === 'fa' ? toPersianDigits(value) : String(value);
+}
+
 export const TRANSLATIONS: Record<Language, Translations> = {
   en: {
     appTitle: 'KIA ACADEMY | SCA Coffee Value Assessment',
@@ -343,19 +350,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
     },
     tools: {
-      backupJson: 'Backup JSON',
-      restoreJson: 'Restore JSON',
       newSession: 'New Session',
-      restoreAria: 'Restore session from JSON file',
     },
     toasts: {
       sampleAdded: 'Added new coffee sample',
       sampleDuplicated: 'Sample duplicated',
       sampleDeleted: 'Sample deleted',
       sessionReset: 'Started a new cupping session',
-      backupDownloaded: 'Session backup downloaded (JSON)',
-      backupRestored: (count) => `Restored ${count} sample(s) from backup`,
-      backupInvalid: 'Invalid session backup file',
       alreadySelected: (term) => `"${term}" is already selected`,
       maxMainTastes: (max) => `Maximum ${max} selections allowed for Main Tastes`,
       recommendedCata: (max) => `SCA guideline recommends up to ${max} CATA selections here`,
@@ -677,7 +678,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       extrinsic: 'بیرونی',
     },
     tabsShortMeta: {
-      def: 'ضایعه',
+      def: 'عیب',
       desc: 'توصیفی',
     },
     session: {
@@ -712,23 +713,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
     },
     tools: {
-      backupJson: 'پشتیبان JSON',
-      restoreJson: 'بازیابی JSON',
       newSession: 'جلسه جدید',
-      restoreAria: 'بازیابی جلسه از فایل JSON',
     },
     toasts: {
       sampleAdded: 'نمونه قهوه جدید اضافه شد',
       sampleDuplicated: 'نمونه تکثیر شد',
       sampleDeleted: 'نمونه حذف شد',
       sessionReset: 'جلسه کاپینگ جدید آغاز شد',
-      backupDownloaded: 'فایل پشتیبان جلسه (JSON) دانلود شد',
-      backupRestored: (count) => `${count} نمونه از فایل پشتیبان بازیابی شد`,
-      backupInvalid: 'فایل پشتیبان معتبر نیست',
       alreadySelected: (term) => `«${term}» قبلاً انتخاب شده است`,
-      maxMainTastes: (max) => `حداکثر ${max} طعم اصلی قابل انتخاب است`,
-      recommendedCata: (max) => `راهنمای SCA حداکثر ${max} مورد CATA را پیشنهاد می‌کند`,
-      unratedInitialized: (baseline) => `شاخص‌های امتیازدهی‌نشده روی ${baseline} تنظیم شدند`,
+      maxMainTastes: (max) => `حداکثر ${toPersianDigits(max)} طعم اصلی قابل انتخاب است`,
+      recommendedCata: (max) => `راهنمای SCA حداکثر ${toPersianDigits(max)} مورد CATA را پیشنهاد می‌کند`,
+      unratedInitialized: (baseline) => `شاخص‌های امتیازدهی‌نشده روی ${toPersianDigits(baseline)} تنظیم شدند`,
     },
     confirm: {
       cancel: 'انصراف',
@@ -768,11 +763,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     lexicon: {
       sensorySuffix: 'واژگان حسی (Lexicon)',
       extrinsicSuffix: 'واژگان استاندارد',
-      selectedSummary: (sel, total) => `${sel} انتخاب‌شده · ${total} واژه موجود`,
+      selectedSummary: (sel, total) =>
+        `${toPersianDigits(sel)} انتخاب‌شده · ${toPersianDigits(total)} واژه موجود`,
       filterPlaceholder: 'جست‌وجوی واژگان (فارسی یا انگلیسی)...',
-      chooseMatching: (count) => `انتخاب از میان ${count} مورد منطبق...`,
-      chooseAllSensory: (count) => `انتخاب از میان ${count} توصیف‌گر حسی...`,
-      chooseAllExtrinsic: (count) => `انتخاب از میان ${count} گزینه استاندارد...`,
+      chooseMatching: (count) => `انتخاب از میان ${toPersianDigits(count)} مورد منطبق...`,
+      chooseAllSensory: (count) => `انتخاب از میان ${toPersianDigits(count)} توصیف‌گر حسی...`,
+      chooseAllExtrinsic: (count) => `انتخاب از میان ${toPersianDigits(count)} گزینه استاندارد...`,
       customPlaceholder: 'افزودن توصیف‌گر دلخواه...',
       add: 'افزودن',
       emptyState:
@@ -788,7 +784,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     physical: {
       bannerTag: 'فرم ارزیابی فیزیکی SCA · نسخه آلفا V1.1',
-      totalFullDefects: 'مجموع ضایعات کامل',
+      totalFullDefects: 'مجموع عیب‌های کامل',
       cat1Short: 'دسته ۱',
       cat2Short: 'دسته ۲',
       specialtyGrade: 'رتبه دانه سبز تخصصی (Specialty)',
@@ -800,21 +796,21 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       colorMoistureSub: 'ارزیابی ظاهری و درصد آب',
       colorLabel: 'رنگ دانه (طیف‌های مشاهده‌شده را انتخاب کنید)',
       moistureLabel: 'درصد رطوبت',
-      moisturePlaceholder: 'مثلاً 11.2',
+      moisturePlaceholder: 'مثلاً ۱۱.۲',
       moistureHint: 'بازه استاندارد قهوه سبز تخصصی: ۱۰.۰٪ تا ۱۲.۰٪',
-      cat1Title: 'ضایعات دسته ۱ (اصلی)',
-      cat1Sub: 'ضایعات اولیه (حداکثر ۰ برای گرید تخصصی)',
-      cat2Title: 'ضایعات دسته ۲ (فرعی)',
-      cat2Sub: 'ضایعات ثانویه (حداکثر ۵ ضایعه کامل برای گرید تخصصی)',
-      colDefect: 'نوع ضایعه',
+      cat1Title: 'عیب‌های دسته ۱ (اصلی)',
+      cat1Sub: 'عیب‌های اولیه (حداکثر ۰ برای گرید تخصصی)',
+      cat2Title: 'عیب‌های دسته ۲ (فرعی)',
+      cat2Sub: 'عیب‌های ثانویه (حداکثر ۵ عیب کامل برای گرید تخصصی)',
+      colDefect: 'نوع عیب',
       colCount: 'تعداد',
-      colFullDef: 'ضایعه کامل',
+      colFullDef: 'عیب کامل',
       ratioPrefix: 'نسبت',
-      totalCat1: 'مجموع ضایعات دسته ۱',
-      totalCat2: 'مجموع ضایعات دسته ۲',
-      screenTitle: 'توزیع سایز الک (Screen #10 تا #23)',
+      totalCat1: 'مجموع عیب‌های دسته ۱',
+      totalCat2: 'مجموع عیب‌های دسته ۲',
+      screenTitle: 'توزیع سایز الک (Screen #۱۰ تا #۲۳)',
       screenSub: (grams) =>
-        `وزن باقی‌مانده روی هر الک را به گرم وارد کنید؛ درصدها بر مبنای نمونه ${grams} گرمی محاسبه می‌شوند`,
+        `وزن باقی‌مانده روی هر الک را به گرم وارد کنید؛ درصدها بر مبنای نمونه ${toPersianDigits(grams)} گرمی محاسبه می‌شوند`,
       weighedLabel: 'وزن‌کشی‌شده',
       notesLabel: 'یادداشت‌های ارزیابی فیزیکی',
       notesPlaceholder:
@@ -822,29 +818,31 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     descriptive: {
       officialCata: 'گزینه‌های رسمی CATA',
-      recommendedCount: (count, max) => `${count} از ${max} مورد پیشنهادی`,
-      fragranceAromaTitle: 'رایحه خشک و عطر خیس (Fragrance & Aroma)',
+      recommendedCount: (count, max) =>
+        `${toPersianDigits(count)} از ${toPersianDigits(max)} مورد پیشنهادی`,
+      fragranceAromaTitle: 'رایحه و عطر (Fragrance & Aroma)',
       fragranceAromaSub: 'بویایی خشک و پس از دم‌کشی',
-      fragrance: 'رایحه خشک (Fragrance)',
-      aroma: 'عطر خیس (Aroma)',
+      fragrance: 'رایحه (Fragrance)',
+      aroma: 'عطر (Aroma)',
       faNotesPlaceholder: 'برداشت‌های بویایی از ساب خشک و لحظه شکستن کراست را ثبت کنید...',
-      flavorAftertasteTitle: 'طعم و پس‌مزه (Flavor & Aftertaste)',
-      flavorAftertasteSub: 'طعم پس‌بینی و ماندگاری پایان',
-      flavor: 'طعم (Flavor)',
+      flavorAftertasteTitle: 'طعم‌یاد و پس‌مزه (Flavor & Aftertaste)',
+      flavorAftertasteSub: 'طعم‌یاد پس‌بینی و ماندگاری پایان',
+      flavor: 'طعم‌یاد (Flavor)',
       aftertaste: 'پس‌مزه (Aftertaste)',
       mainTastesLabel: 'طعم‌های اصلی (حداکثر ۲ مورد)',
-      maxCount: (count, max) => `حداکثر ${count} / ${max}`,
-      flNotesPlaceholder: 'تغییرات طعم در دماهای داغ، ولرم و خنک را یادداشت کنید...',
+      maxCount: (count, max) =>
+        `حداکثر ${toPersianDigits(count)} / ${toPersianDigits(max)}`,
+      flNotesPlaceholder: 'تغییرات طعم‌یاد در دماهای داغ، ولرم و خنک را یادداشت کنید...',
       acidityTitle: 'اسیدیته (Acidity)',
       aciditySub: 'نوع و شفافیت اسیدیته',
       acidityNotesPlaceholder: 'کاراکتر اسیدیته، ساختار و تغییرات آن با کاهش دما...',
       sweetnessTitle: 'شیرینی (Sweetness)',
       sweetnessSub: 'جنس و ماندگاری شیرینی',
       sweetnessNotesPlaceholder: 'یادداشت‌های درک شیرینی و تعادل در فنجان...',
-      mouthfeelTitle: 'بافت دهانی (Mouthfeel)',
+      mouthfeelTitle: 'حس دهانی (Mouthfeel)',
       mouthfeelSub: 'وزن، بادی و حس لامسه دهانی',
-      mouthfeelCataLabel: 'گزینه‌های CATA بافت دهانی',
-      mouthfeelLexiconLabel: 'بافت دهانی و بادی',
+      mouthfeelCataLabel: 'گزینه‌های CATA حس دهانی',
+      mouthfeelLexiconLabel: 'حس دهانی و بادی',
       mouthfeelNotesPlaceholder: 'وزن بادی، پایان لمسی و ویسکوزیته قهوه...',
       notesLabel: 'یادداشت‌ها',
       otherNotesLabel: 'سایر یادداشت‌ها',
@@ -855,7 +853,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       setUnratedTo6: 'تنظیم امتیازدهی‌نشده‌ها روی ۶',
       hedonicSum: 'مجموع هدونیک',
       cupDeductions: 'کسر امتیاز فنجان‌ها',
-      formula: 'فرمول: 0.65625 × مجموع + 52.75 − 2u − 4d (گام 0.25)',
+      formula: 'فرمول: ۰.۶۵۶۲۵ × مجموع + ۵۲.۷۵ − ۲u − ۴d (گام ۰.۲۵)',
       descriptiveRef: 'شدت توصیفی',
       notRated: 'امتیازدهی نشده',
       scaleMin: '۱ · بسیار پایین',
@@ -866,21 +864,23 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       uniformityTitle: 'یکنواختی و فنجان‌های معیوب',
       uniformitySub: 'پروتکل استاندارد ۵ فنجان',
       nonUniformTitle: 'فنجان‌های غیریکنواخت',
-      nonUniformMeta: (deduction) => `۲- امتیاز به ازای هر فنجان · فعلی: -${deduction}`,
+      nonUniformMeta: (deduction) =>
+        `۲- امتیاز به ازای هر فنجان · فعلی: -${toPersianDigits(deduction)}`,
       defectiveTitle: 'فنجان‌های معیوب (Defective)',
-      defectiveMeta: (deduction) => `۴- امتیاز به ازای هر فنجان · فعلی: -${deduction}`,
+      defectiveMeta: (deduction) =>
+        `۴- امتیاز به ازای هر فنجان · فعلی: -${toPersianDigits(deduction)}`,
       defectTypeLabel: 'نوع عیب فنجان',
       generalCommentsLabel: 'توضیحات کلی',
       generalCommentsPlaceholder:
         'جمع‌بندی کلی کیفیت، پیشنهادهای برشته‌کاری یا یادداشت‌های خرید...',
       attributes: {
-        fragrance: 'رایحه خشک (Fragrance)',
-        aroma: 'عطر خیس (Aroma)',
-        flavor: 'طعم (Flavor)',
+        fragrance: 'رایحه (Fragrance)',
+        aroma: 'عطر (Aroma)',
+        flavor: 'طعم‌یاد (Flavor)',
         aftertaste: 'پس‌مزه (Aftertaste)',
         acidity: 'اسیدیته (Acidity)',
         sweetness: 'شیرینی (Sweetness)',
-        mouthfeel: 'بافت دهانی (Mouthfeel)',
+        mouthfeel: 'حس دهانی (Mouthfeel)',
         overall: 'ارزیابی کلی (Overall)',
       },
       hedonicLabels: {
@@ -939,7 +939,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     exportModal: {
       title: 'خروجی رسمی PDF فرم‌های SCA',
-      subtitle: (count) => `${count} نمونه · قطع A4 عمودی`,
+      subtitle: (count) => `${toPersianDigits(count)} نمونه · قطع A4 عمودی`,
       closeAria: 'بستن پنجره خروجی',
       printHint:
         'در پنجره چاپ مرورگر گزینه Background Graphics را فعال کنید تا نمودار شدت و رنگ‌ها حفظ شوند.',
@@ -958,7 +958,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         },
         physical: {
           title: 'فقط فرم فیزیکی',
-          description: 'رنگ دانه سبز، رطوبت، ضایعات دسته ۱ و ۲ و سایز الک',
+          description: 'رنگ دانه سبز، رطوبت، عیب‌های دسته ۱ و ۲ و سایز الک',
         },
         descriptive: {
           title: 'فقط فرم توصیفی',
@@ -979,7 +979,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       name: 'نام:',
       date: 'تاریخ:',
       purpose: 'هدف:',
-      pageOf: (cur, total) => `صفحه ${cur} از ${total}`,
+      pageOf: (cur, total) =>
+        `صفحه ${toPersianDigits(cur)} از ${toPersianDigits(total)}`,
       sampleNo: 'شماره نمونه',
       sampleWeight: 'وزن نمونه',
       moisture: 'رطوبت',
@@ -988,7 +989,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       cntFull: 'تعداد / کامل',
       totalCat1: 'مجموع دسته ۱',
       totalCat2: 'مجموع دسته ۲',
-      totalGreenDefects: 'مجموع ضایعات سبز:',
+      totalGreenDefects: 'مجموع عیب‌های سبز:',
       specialtyPass: 'گرید تخصصی دانه سبز: قبول',
       specialtyFail: 'پایین‌تر از حد تخصصی',
       screenSize: 'سایز الک',
@@ -1008,7 +1009,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       defects: 'عیوب:',
       comments: 'توضیحات:',
       finalCvaScore: 'امتیاز نهایی CVA',
-      ratedCount: (count) => `${count}/8 ثبت‌شده`,
+      ratedCount: (count) => `${toPersianDigits(count)}/۸ ثبت‌شده`,
       extrinsicBar: 'ویژگی‌های بیرونی و اطلاعات مرتبط',
       awards: 'جوایز',
       part1Title: 'بخش ۱ · ارزیابی توصیفی',
@@ -1382,7 +1383,7 @@ export const FA_TERMS: Record<string, string> = {
   'Faded / Past Crop': 'کهنه / محصول قدیمی',
   'Muddy / Unclean': 'کدر / ناپاک',
   'Harsh': 'خشن و زننده',
-  'Off-Flavor': 'طعم ناخوشایند (Off-Flavor)',
+  'Off-Flavor': 'طعم‌یاد ناخوشایند (Off-Flavor)',
 
   // Farming Countries & Species
   'Ethiopia': 'اتیوپی',
