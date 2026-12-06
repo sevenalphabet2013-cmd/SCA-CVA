@@ -272,11 +272,11 @@ export default function App() {
     <>
       <div className="no-print min-h-screen bg-[#F4F5F6] pb-24 lg:pb-12">
         {/* Top Navigation Bar */}
-        <header className="sticky top-0 z-40 h-14 border-b-2 border-[#FFCC00] bg-[#3D3E40] text-white">
+        <header className="sticky top-0 z-40 h-16 border-b-2 border-[#FFCC00] bg-[#3D3E40] text-white">
           <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
-            {/* Zone 1: Brand Mark */}
-            <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
-              <KiaLogo variant="dark" className="h-7 w-auto sm:h-8" />
+            {/* Zone 1: KIA ACADEMY Brand Mark */}
+            <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
+              <KiaLogo variant="dark" className="h-9 w-auto sm:h-10" />
               <span className="hidden text-sm font-bold tracking-tight text-white md:inline">
                 {t.brandSubtitle}
               </span>
@@ -667,6 +667,28 @@ export default function App() {
             </div>
           </div>
         </main>
+
+        {/* Credits Footer */}
+        <footer className="mx-auto mt-8 max-w-7xl px-4 pb-4 sm:px-6">
+          <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#E0E2E4] bg-white px-5 py-4 text-center sm:flex-row sm:text-start">
+            <KiaLogo variant="light" className="h-8 w-auto shrink-0" />
+            <div className="space-y-1 text-xs text-[#6E7073]">
+              <p>
+                {t.footer.developedByLabel}{' '}
+                <strong className="font-bold text-[#2B2C2E]">
+                  {t.footer.developerName}
+                </strong>{' '}
+                {t.footer.atAcademy}
+              </p>
+              <p>
+                {t.footer.reviewedByLabel}{' '}
+                <strong className="font-bold text-[#2B2C2E]">
+                  {t.footer.reviewerName}
+                </strong>
+              </p>
+            </div>
+          </div>
+        </footer>
 
         {/* Mobile Compact 4-Tab Bottom Bar */}
         <nav

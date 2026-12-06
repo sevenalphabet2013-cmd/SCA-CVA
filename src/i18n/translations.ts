@@ -107,6 +107,14 @@ export interface Translations {
     customPlaceholder: string;
     add: string;
     emptyState: string;
+    noMatches: string;
+  };
+  footer: {
+    developedByLabel: string;
+    developerName: string;
+    atAcademy: string;
+    reviewedByLabel: string;
+    reviewerName: string;
   };
   physical: {
     bannerTag: string;
@@ -400,6 +408,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       add: 'Add',
       emptyState:
         'No descriptors selected yet. Pick from the menu above or enter a custom note.',
+      noMatches: 'No matching terms found.',
+    },
+    footer: {
+      developedByLabel: 'Created & Developed by:',
+      developerName: 'RASOUL ZARIFI',
+      atAcademy: 'at KIA ACADEMY',
+      reviewedByLabel: 'Final Review & Editing:',
+      reviewerName: 'REZA KOSAR',
     },
     physical: {
       bannerTag: 'SCA Physical Form · Alpha V1.1',
@@ -761,6 +777,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       add: 'افزودن',
       emptyState:
         'هنوز توصیف‌گری انتخاب نشده است. از منوی بالا انتخاب کنید یا عبارت دلخواه بنویسید.',
+      noMatches: 'موردی با این جست‌وجو یافت نشد.',
+    },
+    footer: {
+      developedByLabel: 'ایجاد و توسعه توسط:',
+      developerName: 'رسول ظریفی',
+      atAcademy: 'در کیا آکادمی',
+      reviewedByLabel: 'بازبینی و ویرایش نهایی:',
+      reviewerName: 'رضا کوثر',
     },
     physical: {
       bannerTag: 'فرم ارزیابی فیزیکی SCA · نسخه آلفا V1.1',
@@ -885,16 +909,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         'هر ویژگی بیرونی که برای این قهوه اعلام شده را تیک بزنید و جزئیات مربوطه یا واژگان استاندارد خاستگاه را ثبت کنید.',
       farmingTitle: 'کشاورزی و مزرعه (Farming)',
       farmingSub: 'خاستگاه، تولیدکننده و گیاه‌شناسی',
-      farmingLexiconLabel: 'خاستگاه، گونه و واریته',
+      farmingLexiconLabel: 'خاستگاه، گونه و جوره',
       farmingInfoLabel: 'اطلاعات مرتبط با کشاورزی',
       farmingInfoPlaceholder:
-        'کشور، منطقه، ارتفاع (متر)، نام مزرعه یا تعاونی، تولیدکننده، گونه، واریته، سال برداشت...',
-      processingTitle: 'فرآوری (Processing)',
-      processingSub: 'آسیاب، تخمیر و خشک‌سازی',
-      processingLexiconLabel: 'فرآوری و تخمیر',
-      processingInfoLabel: 'اطلاعات مرتبط با فرآوری',
+        'کشور، منطقه، ارتفاع (متر)، نام مزرعه یا تعاونی، تولیدکننده، گونه، جوره، سال برداشت...',
+      processingTitle: 'پردازش (Processing)',
+      processingSub: 'ایستگاه خشک‌کردن، تخمیر و خشک‌سازی',
+      processingLexiconLabel: 'پردازش و تخمیر',
+      processingInfoLabel: 'اطلاعات مرتبط با پردازش',
       processingInfoPlaceholder:
-        'ایستگاه شست‌وشو، آسیاب خشک، ساعت و دمای تخمیر، تخت خشک‌کن، روش کافئین‌زدایی...',
+        'ایستگاه شست‌وشو، ایستگاه خشک‌کردن، ساعت و دمای تخمیر، تخت خشک‌کن، روش کافئین‌زدایی...',
       tradingTitle: 'تجارت و عرضه (Trading)',
       tradingSub: 'گرید، قیمت‌گذاری و زنجیره تأمین',
       tradingLexiconLabel: 'گرید و بسته‌بندی',
@@ -946,7 +970,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         },
         extrinsic: {
           title: 'فقط فرم بیرونی',
-          description: 'کشاورزی، فرآوری، تجارت، گواهینامه‌ها و جوایز',
+          description: 'کشاورزی، پردازش، تجارت، گواهینامه‌ها و جوایز',
         },
       },
     },
@@ -1089,18 +1113,18 @@ export const FA_TERMS: Record<string, string> = {
   'Name of Farm or Co-op': 'نام مزرعه یا تعاونی',
   'Name of Producer(s)': 'نام تولیدکننده(ها)',
   'Species': 'گونه گیاهی',
-  'Variety or Varieties': 'واریته یا واریته‌ها',
+  'Variety or Varieties': 'جوره یا جوره‌ها',
   'Harvest Date/Year': 'تاریخ / سال برداشت',
-  'Name of Processor(s)': 'نام فرآوری‌کننده(ها)',
+  'Name of Processor(s)': 'نام پردازش‌کننده(ها)',
   'Wet Mill / Station': 'ایستگاه شست‌وشو (Wet Mill)',
-  'Dry Mill': 'آسیاب خشک (Dry Mill)',
-  'Other (Mill)': 'سایر (آسیاب)',
-  'Process Type': 'نوع فرآوری',
+  'Dry Mill': 'ایستگاه خشک‌کردن (Dry Mill)',
+  'Other (Mill)': 'سایر (ایستگاه)',
+  'Process Type': 'نوع پردازش',
   'Washed': 'شسته (Washed)',
   'Natural': 'طبیعی (Natural)',
-  'Other (Process)': 'سایر (فرآوری)',
+  'Other (Process)': 'سایر (پردازش)',
   'Decaffeinated': 'بدون کافئین (Decaf)',
-  'Process Description': 'شرح فرآوری',
+  'Process Description': 'شرح پردازش',
   'Grade': 'گرید (درجه‌بندی)',
   'ICO Number': 'شماره ICO',
   'Name of Importer': 'نام واردکننده',
@@ -1131,9 +1155,9 @@ export const FA_TERMS: Record<string, string> = {
   'Negative Quality Impression': 'برداشت کیفی منفی',
   'Major Producing Countries': 'کشورهای اصلی تولیدکننده',
   'Coffee Species': 'گونه‌های قهوه',
-  'Popular Varieties & Cultivars': 'واریته‌ها و ارقام رایج',
-  'Core Process Types': 'روش‌های اصلی فرآوری',
-  'Experimental & Fermentation': 'فرآوری‌های تجربی و تخمیر',
+  'Popular Varieties & Cultivars': 'جوره‌ها و ارقام رایج',
+  'Core Process Types': 'روش‌های اصلی پردازش',
+  'Experimental & Fermentation': 'پردازش‌های تجربی و تخمیر',
   'Decaffeination & Drying': 'کافئین‌زدایی و خشک‌سازی',
   'Official Green Coffee Grades': 'گریدهای رسمی دانه سبز',
   'Packaging & Logistics': 'بسته‌بندی و لجستیک',
@@ -1402,9 +1426,9 @@ export const FA_TERMS: Record<string, string> = {
   'Koji Fermentation': 'تخمیر کوجی',
   'Extended Fermentation (72h+)': 'تخمیر طولانی (۷۲+ ساعت)',
   'Co-Fermented': 'هم‌تخمیر (Co-Fermented)',
-  'Sugarcane EA Decaf': 'دیکف نیشکر (EA)',
-  'Swiss Water Decaf': 'دیکف آب سوئیسی',
-  'CO2 Decaf': 'دیکف CO2',
+  'Sugarcane EA Decaf': 'بدون کافئین نیشکر (EA)',
+  'Swiss Water Decaf': 'بدون کافئین آب سوئیسی',
+  'CO2 Decaf': 'بدون کافئین CO2',
   'Raised African Beds': 'تخت خشک‌کن آفریقایی',
   'Patio Sun-Dried': 'خشک‌شده زیر آفتاب (پاتیو)',
   'Mechanical / Guardiola Dried': 'خشک‌کن مکانیکی / گواردیولا',

@@ -1,5 +1,5 @@
-import {Plus, Search, X} from 'lucide-react';
-import React, {useMemo, useState} from 'react';
+import {Check, ChevronDown, Plus, Search, X} from 'lucide-react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {SENSORY_LEXICONS} from '../data/lexicons';
 import {useLanguage} from '../i18n/LanguageContext';
 import type {LexiconDomain} from '../types/sca';
@@ -26,7 +26,8 @@ export const LexiconPicker: React.FC<LexiconPickerProps> = ({
   const {lang, t, tr} = useLanguage();
   const [filterText, setFilterText] = useState('');
   const [customTerm, setCustomTerm] = useState('');
-  const [dropdownValue, setDropdownValue] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const dropdownContainerRef = useRef<HTMLDivElement | null>(null);
 
   const categories = SENSORY_LEXICONS[domain];
   const isExtrinsic =
@@ -63,12 +64,36 @@ export const LexiconPicker: React.FC<LexiconPickerProps> = ({
     [filteredCategories],
   );
 
-  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    if (value) {
-      onAdd(value);
-      setDropdownValue('');
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (
+        dropdownContainerRef.current &&
+        !dropdownContainerRef.current.contains(e.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  const handleToggleOption = (item: string) => {
+    if (selected.includes(item)) {
+      onRemove(item);
+    } else {
+      onAdd(item);
     }
+    setMenuOpen(false);
   };
 
   const handleCustomAdd = () => {
@@ -82,6 +107,12 @@ export const LexiconPicker: React.FC<LexiconPickerProps> = ({
     lang === 'fa'
       ? `${isExtrinsic ? t.lexicon.extrinsicSuffix : t.lexicon.sensorySuffix} · ${label}`
       : `${label} ${isExtrinsic ? t.lexicon.extrinsicSuffix : t.lexicon.sensorySuffix}`;
+
+  const triggerLabel = filterText.trim()
+    ? t.lexicon.chooseMatching(matchingCount)
+    : isExtrinsic
+      ? t.lexicon.chooseAllExtrinsic(totalCount)
+      : t.lexicon.chooseAllSensory(totalCount);
 
   return (
     <div className="rounded-xl border border-[#E0E2E4] bg-[#FFFDF5] p-3.5">
@@ -97,8 +128,9 @@ export const LexiconPicker: React.FC<LexiconPickerProps> = ({
         </span>
       </div>
 
-      {/* Categorized Dropdown + Search Filter */}
+      {/* Search Filter + Custom Estedad-Font Categorized Dropdown */}
       <div
+        ref={dropdownContainerRef}
         className={
           compact
             ? 'flex flex-col gap-2'
@@ -114,41 +146,94 @@ export const LexiconPicker: React.FC<LexiconPickerProps> = ({
             id={`${idPrefix}-filter`}
             type="text"
             value={filterText}
-            onChange={(e) => setFilterText(e.target.value)}
+            onChange={(e) => {
+              setFilterText(e.target.value);
+              if (!menuOpen && e.target.value.trim().length > 0) {
+                setMenuOpen(true);
+              }
+            }}
+            onFocus={() => {
+              if (filterText.trim().length > 0) {
+                setMenuOpen(true);
+              }
+            }}
             placeholder={t.lexicon.filterPlaceholder}
             aria-label={t.lexicon.filterPlaceholder}
-            className="min-h-[44px] w-full rounded-lg border border-[#D5D8DC] bg-white py-2 pe-3 ps-9 text-sm text-[#2B2C2E] placeholder:text-[#808285] focus:border-[#3D3E40] focus:outline-none focus:ring-2 focus:ring-[#FFCC00]/50"
+            className="min-h-[44px] w-full rounded-lg border border-[#D5D8DC] bg-white py-2 pe-3 ps-9 text-xs text-[#2B2C2E] placeholder:text-[#808285] focus:border-[#3D3E40] focus:outline-none focus:ring-2 focus:ring-[#FFCC00]/50 sm:text-sm"
           />
         </div>
 
-        <div className={compact ? '' : 'sm:col-span-3'}>
-          <select
+        <div className={`relative ${compact ? '' : 'sm:col-span-3'}`}>
+          <button
             id={`${idPrefix}-select`}
-            value={dropdownValue}
-            onChange={handleSelectChange}
-            aria-label={headingText}
-            className="min-h-[44px] w-full rounded-lg border border-[#D5D8DC] bg-white px-3 py-2 text-sm text-[#2B2C2E] focus:border-[#3D3E40] focus:outline-none focus:ring-2 focus:ring-[#FFCC00]/50"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded={menuOpen}
+            aria-controls={`${idPrefix}-listbox`}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-start text-xs font-medium text-[#2B2C2E] transition-colors focus:border-[#3D3E40] focus:outline-none focus:ring-2 focus:ring-[#FFCC00]/50 sm:text-sm ${
+              menuOpen ? 'border-[#3D3E40] ring-2 ring-[#FFCC00]/40' : 'border-[#D5D8DC]'
+            }`}
           >
-            <option value="">
-              {filterText.trim()
-                ? t.lexicon.chooseMatching(matchingCount)
-                : isExtrinsic
-                  ? t.lexicon.chooseAllExtrinsic(totalCount)
-                  : t.lexicon.chooseAllSensory(totalCount)}
-            </option>
-            {filteredCategories.map((cat) => (
-              <optgroup key={cat.group} label={tr(cat.group)}>
-                {cat.items.map((item) => {
-                  const display = tr(item);
-                  return (
-                    <option key={`${cat.group}-${item}`} value={item}>
-                      {selected.includes(item) ? `✓ ${display}` : display}
-                    </option>
-                  );
-                })}
-              </optgroup>
-            ))}
-          </select>
+            <span className="truncate text-[#3D3E40]">{triggerLabel}</span>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-[#808285] transition-transform duration-150 ${
+                menuOpen ? 'rotate-180 text-[#2B2C2E]' : ''
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+
+          {menuOpen && (
+            <div
+              id={`${idPrefix}-listbox`}
+              role="listbox"
+              aria-label={headingText}
+              className="absolute start-0 end-0 top-full z-30 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[#D5D8DC] bg-white p-1.5 font-sans shadow-xl"
+            >
+              {filteredCategories.length === 0 ? (
+                <div className="px-3 py-4 text-center text-xs text-[#808285]">
+                  {t.lexicon.noMatches}
+                </div>
+              ) : (
+                filteredCategories.map((cat) => (
+                  <div key={cat.group} className="mb-1.5 last:mb-0">
+                    <div className="sticky top-0 z-10 rounded-md bg-[#F4F5F6] px-2.5 py-1 text-[11px] font-bold text-[#6E7073]">
+                      {tr(cat.group)}
+                    </div>
+                    <div className="mt-0.5 space-y-0.5">
+                      {cat.items.map((item) => {
+                        const isSelected = selected.includes(item);
+                        const display = tr(item);
+                        return (
+                          <button
+                            key={`${cat.group}-${item}`}
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            onClick={() => handleToggleOption(item)}
+                            className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs leading-snug transition-colors ${
+                              isSelected
+                                ? 'bg-[#FFF8D6] font-bold text-[#2B2C2E]'
+                                : 'font-medium text-[#2B2C2E] hover:bg-[#F4F5F6]'
+                            }`}
+                          >
+                            <span className="truncate">{display}</span>
+                            {isSelected && (
+                              <Check
+                                className="h-3.5 w-3.5 shrink-0 text-[#7A5E00]"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -167,7 +252,7 @@ export const LexiconPicker: React.FC<LexiconPickerProps> = ({
           }}
           placeholder={t.lexicon.customPlaceholder}
           aria-label={t.lexicon.customPlaceholder}
-          className="min-h-[44px] flex-1 rounded-lg border border-[#D5D8DC] bg-white px-3 py-2 text-sm text-[#2B2C2E] placeholder:text-[#808285] focus:border-[#3D3E40] focus:outline-none focus:ring-2 focus:ring-[#FFCC00]/50"
+          className="min-h-[44px] flex-1 rounded-lg border border-[#D5D8DC] bg-white px-3 py-2 text-xs text-[#2B2C2E] placeholder:text-[#808285] focus:border-[#3D3E40] focus:outline-none focus:ring-2 focus:ring-[#FFCC00]/50 sm:text-sm"
         />
         <button
           type="button"

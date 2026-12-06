@@ -19,6 +19,8 @@ export const KiaLogo: React.FC<KiaLogoProps> = ({
 
   return (
     <svg
+      direction="ltr"
+      style={{direction: 'ltr'}}
       className={className}
       viewBox="0 0 154 80"
       xmlns="http://www.w3.org/2000/svg"
